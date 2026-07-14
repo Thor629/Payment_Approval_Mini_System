@@ -1,0 +1,344 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Payment Approval System</title>
+    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body>
+    <!-- Toast Notification Container -->
+    <div id="toastContainer"></div>
+
+    <!-- Loading Spinner -->
+    <div id="loadingSpinner" class="loading-spinner hidden">
+        <div class="spinner"></div>
+    </div>
+
+    <!-- Header -->
+    <header class="header">
+        <div class="container">
+            <div class="header-content">
+                <div class="logo">
+                    <i class="fas fa-file-invoice-dollar"></i>
+                    <h1>Payment Approval System</h1>
+                </div>
+                <div class="role-selector">
+                    <label for="roleDropdown">
+                        <i class="fas fa-user"></i> Current Role:
+                    </label>
+                    <select id="roleDropdown">
+                        <option value="Employee">Employee</option>
+                        <option value="Manager">Manager</option>
+                        <option value="MD">MD</option>
+                    </select>
+                </div>
+                <div class="theme-toggle">
+                    <button id="themeToggle" class="btn-icon" title="Toggle Dark Mode">
+                        <i class="fas fa-moon"></i>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Container -->
+    <div class="container main-container">
+        <!-- Sidebar Navigation -->
+        <aside class="sidebar">
+            <nav class="nav-menu">
+                <button class="nav-item active" data-section="dashboard">
+                    <i class="fas fa-th-large"></i>
+                    <span>Dashboard</span>
+                </button>
+                <button class="nav-item" data-section="audit-log">
+                    <i class="fas fa-history"></i>
+                    <span>Audit Log</span>
+                </button>
+            </nav>
+        </aside>
+
+        <!-- Main Content -->
+        <main class="main-content">
+            <!-- Dashboard Section -->
+            <section id="dashboard" class="content-section active">
+                <!-- Summary Cards -->
+                <div class="summary-panel">
+                    <div class="summary-card card-pending-manager">
+                        <div class="card-icon">
+                            <i class="fas fa-clock"></i>
+                        </div>
+                        <div class="card-info">
+                            <h3 id="pendingManagerCount">0</h3>
+                            <p>Pending Manager</p>
+                        </div>
+                    </div>
+                    <div class="summary-card card-pending-md">
+                        <div class="card-icon">
+                            <i class="fas fa-hourglass-half"></i>
+                        </div>
+                        <div class="card-info">
+                            <h3 id="pendingMDCount">0</h3>
+                            <p>Pending MD</p>
+                        </div>
+                    </div>
+                    <div class="summary-card card-approved">
+                        <div class="card-icon">
+                            <i class="fas fa-check-circle"></i>
+                        </div>
+                        <div class="card-info">
+                            <h3 id="approvedCount">0</h3>
+                            <p>Approved</p>
+                        </div>
+                    </div>
+                    <div class="summary-card card-rejected">
+                        <div class="card-icon">
+                            <i class="fas fa-times-circle"></i>
+                        </div>
+                        <div class="card-info">
+                            <h3 id="rejectedCount">0</h3>
+                            <p>Rejected</p>
+                        </div>
+                    </div>
+                    <div class="summary-card card-amount">
+                        <div class="card-icon">
+                            <i class="fas fa-rupee-sign"></i>
+                        </div>
+                        <div class="card-info">
+                            <h3 id="totalPendingAmount">₹0</h3>
+                            <p>Total Pending</p>
+                        </div>
+                    </div>
+                    <div class="summary-card card-amount-approved">
+                        <div class="card-icon">
+                            <i class="fas fa-wallet"></i>
+                        </div>
+                        <div class="card-info">
+                            <h3 id="totalApprovedAmount">₹0</h3>
+                            <p>Total Approved</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Filters and Actions -->
+                <div class="filters-section">
+                    <div class="filters">
+                        <div class="filter-group">
+                            <label><i class="fas fa-filter"></i> Status:</label>
+                            <select id="filterStatus">
+                                <option value="">All Statuses</option>
+                                <option value="Pending_Manager">Pending Manager</option>
+                                <option value="Pending_MD">Pending MD</option>
+                                <option value="Approved">Approved</option>
+                                <option value="Rejected">Rejected</option>
+                            </select>
+                        </div>
+                        <div class="filter-group">
+                            <label><i class="fas fa-building"></i> Vendor:</label>
+                            <select id="filterVendor">
+                                <option value="">All Vendors</option>
+                            </select>
+                        </div>
+                        <div class="filter-group">
+                            <label><i class="fas fa-search"></i> Search Invoice:</label>
+                            <input type="text" id="searchInvoice" placeholder="Invoice Number...">
+                        </div>
+                        <div class="filter-group">
+                            <label><i class="fas fa-search"></i> Search Vendor:</label>
+                            <input type="text" id="searchVendor" placeholder="Vendor Name...">
+                        </div>
+                    </div>
+                    <div class="actions">
+                        <button id="btnNewRequest" class="btn btn-primary">
+                            <i class="fas fa-plus"></i> New Request
+                        </button>
+                        <button id="btnResetFilters" class="btn btn-secondary">
+                            <i class="fas fa-redo"></i> Reset
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Payment Requests Table -->
+                <div class="table-container">
+                    <table class="data-table">
+                        <thead>
+                            <tr>
+                                <th class="sortable" data-sort="id">ID <i class="fas fa-sort"></i></th>
+                                <th class="sortable" data-sort="vendor">Vendor <i class="fas fa-sort"></i></th>
+                                <th class="sortable" data-sort="invoice_number">Invoice Number <i class="fas fa-sort"></i></th>
+                                <th class="sortable" data-sort="amount">Amount <i class="fas fa-sort"></i></th>
+                                <th>Purpose</th>
+                                <th class="sortable" data-sort="request_date">Request Date <i class="fas fa-sort"></i></th>
+                                <th class="sortable" data-sort="status">Status <i class="fas fa-sort"></i></th>
+                                <th>Resubmit Count</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody id="paymentTableBody">
+                            <!-- Dynamic content -->
+                        </tbody>
+                    </table>
+                </div>
+
+                <!-- Pagination -->
+                <div class="pagination">
+                    <button id="btnPrevPage" class="btn-pagination">
+                        <i class="fas fa-chevron-left"></i> Previous
+                    </button>
+                    <span id="pageInfo">Page 1 of 1</span>
+                    <button id="btnNextPage" class="btn-pagination">
+                        Next <i class="fas fa-chevron-right"></i>
+                    </button>
+                </div>
+            </section>
+
+            <!-- Audit Log Section -->
+            <section id="audit-log" class="content-section">
+                <div class="section-header">
+                    <h2><i class="fas fa-history"></i> Audit Log</h2>
+                    <button id="btnExportAudit" class="btn btn-primary">
+                        <i class="fas fa-download"></i> Export to CSV
+                    </button>
+                </div>
+                <div class="table-container">
+                    <table class="data-table">
+                        <thead>
+                            <tr>
+                                <th>Timestamp</th>
+                                <th>Role</th>
+                                <th>Payment ID</th>
+                                <th>From Status</th>
+                                <th>To Status</th>
+                                <th>Comment</th>
+                            </tr>
+                        </thead>
+                        <tbody id="auditLogTableBody">
+                            <!-- Dynamic content -->
+                        </tbody>
+                    </table>
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <!-- New/Edit Request Modal -->
+    <div id="requestModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2 id="modalTitle">
+                    <i class="fas fa-file-invoice"></i> New Payment Request
+                </h2>
+                <button class="btn-close" id="closeModal">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+            <form id="requestForm">
+                <input type="hidden" id="editRequestId">
+                <div class="form-group">
+                    <label for="vendorSelect">
+                        <i class="fas fa-building"></i> Vendor *
+                    </label>
+                    <select id="vendorSelect" required>
+                        <option value="">Select Vendor</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label for="invoiceNumber">
+                        <i class="fas fa-file-alt"></i> Invoice Number *
+                    </label>
+                    <input type="text" id="invoiceNumber" required>
+                    <small id="invoiceWarning" class="warning-text hidden">
+                        <i class="fas fa-exclamation-triangle"></i> This invoice number already exists
+                    </small>
+                </div>
+                <div class="form-group">
+                    <label for="amount">
+                        <i class="fas fa-rupee-sign"></i> Amount (₹) *
+                    </label>
+                    <input type="number" id="amount" step="0.01" min="0.01" required>
+                </div>
+                <div class="form-group">
+                    <label for="purpose">
+                        <i class="fas fa-comment"></i> Purpose *
+                    </label>
+                    <textarea id="purpose" rows="3" required></textarea>
+                </div>
+                <div class="form-group">
+                    <label for="requestDate">
+                        <i class="fas fa-calendar"></i> Request Date *
+                    </label>
+                    <input type="date" id="requestDate" required>
+                </div>
+                <div class="modal-actions">
+                    <button type="button" class="btn btn-secondary" id="cancelModal">
+                        <i class="fas fa-times"></i> Cancel
+                    </button>
+                    <button type="submit" class="btn btn-primary">
+                        <i class="fas fa-save"></i> Save Request
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Rejection Modal -->
+    <div id="rejectionModal" class="modal">
+        <div class="modal-content modal-small">
+            <div class="modal-header">
+                <h2>
+                    <i class="fas fa-times-circle"></i> Reject Payment Request
+                </h2>
+                <button class="btn-close" id="closeRejectionModal">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+            <form id="rejectionForm">
+                <input type="hidden" id="rejectRequestId">
+                <div class="form-group">
+                    <label for="rejectionComment">
+                        <i class="fas fa-comment"></i> Rejection Comment *
+                    </label>
+                    <textarea id="rejectionComment" rows="4" placeholder="Minimum 5 characters required..." required></textarea>
+                    <small class="form-hint">Please provide a reason (at least 5 characters)</small>
+                </div>
+                <div class="modal-actions">
+                    <button type="button" class="btn btn-secondary" id="cancelRejection">
+                        <i class="fas fa-times"></i> Cancel
+                    </button>
+                    <button type="submit" class="btn btn-danger">
+                        <i class="fas fa-times-circle"></i> Confirm Rejection
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Confirmation Modal -->
+    <div id="confirmationModal" class="modal">
+        <div class="modal-content modal-small">
+            <div class="modal-header">
+                <h2>
+                    <i class="fas fa-question-circle"></i> Confirm Action
+                </h2>
+                <button class="btn-close" id="closeConfirmation">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+            <div class="modal-body">
+                <p id="confirmationMessage"></p>
+            </div>
+            <div class="modal-actions">
+                <button type="button" class="btn btn-secondary" id="cancelConfirmation">
+                    <i class="fas fa-times"></i> Cancel
+                </button>
+                <button type="button" class="btn btn-primary" id="confirmAction">
+                    <i class="fas fa-check"></i> Confirm
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script src="script.js"></script>
+</body>
+</html>
